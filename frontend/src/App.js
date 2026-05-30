@@ -2,6 +2,18 @@ import React, { useState, useEffect, useContext, createContext, useCallback } fr
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { products as productsApi, categories as categoriesApi, orders as ordersApi, stats as statsApi } from './api';
 
+// ─── CUSTOM RESPONSIVE MEDIA QUERY HOOK ──────────────────────────────────────
+function useMobile() {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const checkSize = () => setIsMobile(window.innerWidth <= 768);
+    checkSize();
+    window.addEventListener('resize', checkSize);
+    return () => window.removeEventListener('resize', checkSize);
+  }, []);
+  return isMobile;
+}
+
 // ─── CART CONTEXT ─────────────────────────────────────────────────────────────
 const CartContext = createContext(null);
 
@@ -66,16 +78,16 @@ const DarkBtn = ({ children, onClick, small = false, full = false, style = {} })
 );
 
 const Inp = ({ label, ...props }) => (
-  <div style={{ marginBottom: 16 }}>
+  <div style={{ marginBottom: 16, width: '100%', boxSizing: 'border-box' }}>
     {label && <label style={{ fontSize: 11, fontWeight: 700, color: C.muted, display: 'block', marginBottom: 6, letterSpacing: 2, textTransform: 'uppercase' }}>{label}</label>}
     <input {...props} style={{ width: '100%', padding: '12px 16px', background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 2, fontSize: 14, boxSizing: 'border-box', fontFamily: 'inherit', color: C.text, outline: 'none', ...props.style }} />
   </div>
 );
 
 const Sel = ({ label, children, ...props }) => (
-  <div style={{ marginBottom: 16 }}>
+  <div style={{ marginBottom: 16, width: '100%', boxSizing: 'border-box' }}>
     {label && <label style={{ fontSize: 11, fontWeight: 700, color: C.muted, display: 'block', marginBottom: 6, letterSpacing: 2, textTransform: 'uppercase' }}>{label}</label>}
-    <select {...props} style={{ width: '100%', padding: '12px 16px', background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 2, fontSize: 14, boxSizing: 'border-box', fontFamily: 'inherit', color: C.text, outline: 'none' }}>{children}</select>
+    <select {...props} style={{ width: '100%', padding: '12px 16px', background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 2, fontSize: 14, boxSizing: 'border-box', fontFamily: 'inherit', color: C.text, outline: 'none', ...props.style }}>{children}</select>
   </div>
 );
 
@@ -91,6 +103,7 @@ function AuthPage() {
   const [form, setForm] = useState({ username: '', email: '', password: '', password2: '', first_name: '', last_name: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const isMobile = useMobile();
 
   const handle = async (e) => {
     e.preventDefault(); setError(''); setLoading(true);
@@ -101,16 +114,16 @@ function AuthPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: C.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+    <div style={{ minHeight: '100vh', background: C.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: isMobile ? 12 : 16 }}>
       <div style={{ width: '100%', maxWidth: 420 }}>
-        <div style={{ textAlign: 'center', marginBottom: 40 }}>
+        <div style={{ textAlign: 'center', marginBottom: isMobile ? 24 : 40 }}>
           <div style={{ fontSize: 11, letterSpacing: 8, color: C.gold, marginBottom: 12, textTransform: 'uppercase' }}>Est. 2024</div>
-          <h1 style={{ margin: 0, fontSize: 36, fontWeight: 900, color: C.text, letterSpacing: 4, textTransform: 'uppercase' }}>TobyCasuals</h1>
+          <h1 style={{ margin: 0, fontSize: isMobile ? 28 : 36, fontWeight: 900, color: C.text, letterSpacing: 4, textTransform: 'uppercase' }}>TobyCasuals</h1>
           <div style={{ width: 60, height: 1, background: C.gold, margin: '16px auto' }} />
           <p style={{ color: C.muted, fontSize: 12, letterSpacing: 2, textTransform: 'uppercase' }}>Premium Men's Fashion</p>
         </div>
 
-        <div style={{ background: C.surface, border: `1px solid ${C.border}`, padding: 32 }}>
+        <div style={{ background: C.surface, border: `1px solid ${C.border}`, padding: isMobile ? 20 : 32, boxSizing: 'border-box' }}>
           <div style={{ display: 'flex', marginBottom: 28, borderBottom: `1px solid ${C.border}` }}>
             {['login', 'register'].map(m => (
               <button key={m} onClick={() => setMode(m)} style={{ flex: 1, padding: '12px 0', border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 11, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: mode === m ? C.gold : C.muted, borderBottom: `2px solid ${mode === m ? C.gold : 'transparent'}`, marginBottom: -1, transition: 'all 0.2s' }}>
@@ -123,9 +136,9 @@ function AuthPage() {
 
           <form onSubmit={handle}>
             {mode === 'register' && (
-              <div style={{ display: 'flex', gap: 12 }}>
-                <Inp label="First Name" placeholder="First name" value={form.first_name} onChange={e => setForm({ ...form, first_name: e.target.value })} style={{ flex: 1 }} />
-                <Inp label="Last Name" placeholder="Last name" value={form.last_name} onChange={e => setForm({ ...form, last_name: e.target.value })} style={{ flex: 1 }} />
+              <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 0 : 12 }}>
+                <Inp label="First Name" placeholder="First name" value={form.first_name} onChange={e => setForm({ ...form, first_name: e.target.value })} />
+                <Inp label="Last Name" placeholder="Last name" value={form.last_name} onChange={e => setForm({ ...form, last_name: e.target.value })} />
               </div>
             )}
             <Inp label="Username" required placeholder="Enter username" value={form.username} onChange={e => setForm({ ...form, username: e.target.value })} />
@@ -138,7 +151,7 @@ function AuthPage() {
           </form>
         </div>
 
-        <p style={{ textAlign: 'center', color: C.muted, fontSize: 11, marginTop: 24, letterSpacing: 1 }}>
+        <p style={{ textAlign: 'center', color: C.muted, fontSize: 11, marginTop: 24, letterSpacing: 1, lineHeight: 1.5 }}>
           Admin: admin / admin123 &nbsp;·&nbsp; Customer: john / customer123
         </p>
       </div>
@@ -149,12 +162,20 @@ function AuthPage() {
 // ─── NAV ──────────────────────────────────────────────────────────────────────
 function Nav({ page, setPage, user, logout }) {
   const { count } = useCart();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isMobile = useMobile();
+
+  const handleNav = (targetPage) => {
+    setPage(targetPage);
+    setMobileMenuOpen(false);
+  };
 
   return (
     <nav style={{ background: C.surface, borderBottom: `1px solid ${C.border}`, position: 'sticky', top: 0, zIndex: 100 }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 16px', height: 64, display: 'flex', alignItems: 'center', gap: 16 }}>
-        <button onClick={() => setPage('home')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.text }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 16px', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'between' }}>
+        
+        {/* Brand */}
+        <button onClick={() => handleNav('home')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.text, padding: 0 }}>
           <div style={{ fontWeight: 900, fontSize: 18, letterSpacing: 3, textTransform: 'uppercase', color: C.text }}>
             TOBY<span style={{ color: C.gold }}>CASUALS</span>
           </div>
@@ -163,59 +184,90 @@ function Nav({ page, setPage, user, logout }) {
         <div style={{ flex: 1 }} />
 
         {/* Desktop Nav Links */}
-        <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
-          {['home', 'shop'].map(p => (
-            <button key={p} onClick={() => setPage(p)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', color: page === p ? C.gold : C.muted, transition: 'color 0.2s' }}>
-              {p === 'home' ? 'Home' : 'Shop'}
+        {!isMobile && (
+          <div style={{ display: 'flex', gap: 24, alignItems: 'center', marginRight: 24 }}>
+            {['home', 'shop'].map(p => (
+              <button key={p} onClick={() => handleNav(p)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', color: page === p ? C.gold : C.muted, transition: 'color 0.2s' }}>
+                {p === 'home' ? 'Home' : 'Shop'}
+              </button>
+            ))}
+            {user?.role === 'admin' && (
+              <button onClick={() => handleNav('admin')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', color: page === 'admin' ? C.gold : C.muted }}>
+                Admin
+              </button>
+            )}
+            <button onClick={() => handleNav('orders')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', color: page === 'orders' ? C.gold : C.muted }}>
+              Orders
             </button>
-          ))}
-          {user?.role === 'admin' && (
-            <button onClick={() => setPage('admin')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', color: page === 'admin' ? C.gold : C.muted }}>
-              Admin
-            </button>
-          )}
-          <button onClick={() => setPage('orders')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', color: page === 'orders' ? C.gold : C.muted }}>
-            Orders
-          </button>
-        </div>
+          </div>
+        )}
 
-        {/* Cart & Account */}
+        {/* Cart, Dynamic Logout & Hamburger Icon */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <button onClick={() => setPage('cart')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.text, position: 'relative', fontSize: 20 }}>
+          <button onClick={() => handleNav('cart')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.text, position: 'relative', fontSize: 20 }}>
             🛍️
             {count > 0 && (
               <span style={{ position: 'absolute', top: -6, right: -8, background: C.gold, color: '#000', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700 }}>{count}</span>
             )}
           </button>
-          <button onClick={logout} style={{ background: 'none', border: `1px solid ${C.border}`, color: C.muted, padding: '6px 14px', cursor: 'pointer', fontSize: 11, letterSpacing: 1, textTransform: 'uppercase' }}>
-            Out
-          </button>
+          
+          {!isMobile && (
+            <button onClick={logout} style={{ background: 'none', border: `1px solid ${C.border}`, color: C.muted, padding: '6px 14px', cursor: 'pointer', fontSize: 11, letterSpacing: 1, textTransform: 'uppercase' }}>
+              Out
+            </button>
+          )}
+
+          {isMobile && (
+            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} style={{ background: 'none', border: 'none', color: C.text, fontSize: 22, cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+              {mobileMenuOpen ? '✕' : '☰'}
+            </button>
+          )}
         </div>
       </div>
+
+      {/* Mobile Drawer Menu Accordion */}
+      {isMobile && mobileMenuOpen && (
+        <div style={{ background: C.surface2, borderBottom: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', padding: '8px 16px' }}>
+          {['home', 'shop', 'orders'].map(p => (
+            <button key={p} onClick={() => handleNav(p)} style={{ background: 'none', border: 'none', textAlign: 'left', padding: '12px 0', fontSize: 12, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', color: page === p ? C.gold : C.text }}>
+              {p === 'home' ? 'Home' : p === 'shop' ? 'Shop Collection' : 'My Orders'}
+            </button>
+          ))}
+          {user?.role === 'admin' && (
+            <button onClick={() => handleNav('admin')} style={{ background: 'none', border: 'none', textAlign: 'left', padding: '12px 0', fontSize: 12, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', color: page === 'admin' ? C.gold : C.text }}>
+              Admin Panel
+            </button>
+          )}
+          <button onClick={logout} style={{ background: 'none', border: 'none', textAlign: 'left', padding: '12px 0', fontSize: 12, fontWeight: 700, color: C.danger, letterSpacing: 2, textTransform: 'uppercase' }}>
+            Logout Account
+          </button>
+        </div>
+      )}
     </nav>
   );
 }
 
 // ─── PRODUCT CARD ─────────────────────────────────────────────────────────────
 function ProductCard({ product, onClick }) {
+  const isMobile = useMobile();
   return (
-    <div onClick={onClick} style={{ background: C.surface, border: `1px solid ${C.border}`, cursor: 'pointer', transition: 'all 0.2s', overflow: 'hidden' }}
+    <div onClick={onClick} style={{ background: C.surface, border: `1px solid ${C.border}`, cursor: 'pointer', transition: 'all 0.2s', overflow: 'hidden', width: '100%', boxSizing: 'border-box' }}
       onMouseEnter={e => e.currentTarget.style.borderColor = C.gold}
       onMouseLeave={e => e.currentTarget.style.borderColor = C.border}>
       <div style={{ position: 'relative', paddingBottom: '120%', overflow: 'hidden', background: C.surface2 }}>
-        <img src={product.image_url || 'https://via.placeholder.com/400x500/111/333?text=TC'} alt={product.name}
+        <img src={product.image_url || 'https://images.unsplash.com/photo-1617137968427-85924c800a22?w=500&q=80'} alt={product.name}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s' }}
-          onMouseEnter={e => e.target.style.transform = 'scale(1.05)'}
-          onMouseLeave={e => e.target.style.transform = 'scale(1)'}
+          onMouseEnter={e => !isMobile && (e.target.style.transform = 'scale(1.05)')}
+          onMouseLeave={e => !isMobile && (e.target.style.transform = 'scale(1)')}
         />
-        {product.is_new && <span style={{ position: 'absolute', top: 12, left: 12, background: C.gold, color: '#000', fontSize: 9, fontWeight: 700, padding: '3px 8px', letterSpacing: 2 }}>NEW</span>}
-        {product.discount_percent > 0 && <span style={{ position: 'absolute', top: 12, right: 12, background: C.danger, color: '#fff', fontSize: 9, fontWeight: 700, padding: '3px 8px', letterSpacing: 1 }}>-{product.discount_percent}%</span>}
+        {product.is_new && <span style={{ position: 'absolute', top: isMobile ? 8 : 12, left: isMobile ? 8 : 12, background: C.gold, color: '#000', fontSize: 9, fontWeight: 700, padding: '3px 8px', letterSpacing: 2 }}>NEW</span>}
+        {product.discount_percent > 0 && <span style={{ position: 'absolute', top: isMobile ? 8 : 12, right: isMobile ? 8 : 12, background: C.danger, color: '#fff', fontSize: 9, fontWeight: 700, padding: '3px 8px', letterSpacing: 1 }}>-{product.discount_percent}%</span>}
       </div>
-      <div style={{ padding: '14px 16px 16px' }}>
+      <div style={{ padding: isMobile ? 12 : '14px 16px 16px' }}>
         <div style={{ fontSize: 10, color: C.gold, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 4 }}>{product.category_name}</div>
-        <div style={{ fontSize: 14, fontWeight: 600, color: C.text, marginBottom: 8, lineHeight: 1.3 }}>{product.name}</div>
+        <div style={{ fontSize: isMobile ? 13 : 14, fontWeight: 600, color: C.text, marginBottom: 8, lineHeight: 1.3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{product.name}</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 16, fontWeight: 700, color: C.gold }}>{fmt(product.price)}</span>
+          <span style={{ fontSize: isMobile ? 14 : 16, fontWeight: 700, color: C.gold }}>{fmt(product.price)}</span>
           {product.original_price && <span style={{ fontSize: 12, color: C.muted, textDecoration: 'line-through' }}>{fmt(product.original_price)}</span>}
         </div>
       </div>
@@ -228,6 +280,7 @@ function HomePage({ setPage, setSelectedProduct }) {
   const [featured, setFeatured] = useState([]);
   const [newArrivals, setNewArrivals] = useState([]);
   const [loading, setLoading] = useState(true);
+  const isMobile = useMobile();
 
   useEffect(() => {
     Promise.all([productsApi.featured(), productsApi.newArrivals()])
@@ -243,30 +296,30 @@ function HomePage({ setPage, setSelectedProduct }) {
   return (
     <div>
       {/* Hero */}
-      <div style={{ minHeight: '80vh', background: `linear-gradient(135deg, ${C.bg} 0%, #0f0f0f 50%, #111 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '60px 16px', position: 'relative', overflow: 'hidden' }}>
+      <div style={{ minHeight: isMobile ? '60vh' : '80vh', background: `linear-gradient(135deg, ${C.bg} 0%, #0f0f0f 50%, #111 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '40px 16px', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at center, rgba(201,168,76,0.08) 0%, transparent 70%)' }} />
-        <div style={{ position: 'relative', maxWidth: 700 }}>
-          <div style={{ fontSize: 11, letterSpacing: 8, color: C.gold, marginBottom: 20, textTransform: 'uppercase' }}>Premium Men's Collection</div>
-          <h1 style={{ margin: '0 0 20px', fontSize: 'clamp(36px, 7vw, 72px)', fontWeight: 900, color: C.text, letterSpacing: 4, textTransform: 'uppercase', lineHeight: 1.1 }}>
+        <div style={{ position: 'relative', maxWidth: 700, width: '100%' }}>
+          <div style={{ fontSize: 11, letterSpacing: isMobile ? 5 : 8, color: C.gold, marginBottom: 20, textTransform: 'uppercase' }}>Premium Men's Collection</div>
+          <h1 style={{ margin: '0 0 20px', fontSize: isMobile ? '32px' : '52px', fontWeight: 900, color: C.text, letterSpacing: 4, textTransform: 'uppercase', lineHeight: 1.1 }}>
             Dress Like<br /><span style={{ color: C.gold }}>Royalty</span>
           </h1>
           <div style={{ width: 60, height: 1, background: C.gold, margin: '0 auto 24px' }} />
-          <p style={{ color: C.muted, fontSize: 15, lineHeight: 1.7, marginBottom: 36, maxWidth: 500, margin: '0 auto 36px' }}>
+          <p style={{ color: C.muted, fontSize: isMobile ? 13 : 15, lineHeight: 1.7, marginBottom: 36, maxWidth: 500, margin: '0 auto 36px', padding: '0 8px' }}>
             Curated luxury menswear for the discerning gentleman. From tailored suits to premium streetwear.
           </p>
           <GoldBtn onClick={() => setPage('shop')}>Shop The Collection</GoldBtn>
         </div>
       </div>
 
-      {/* Featured */}
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '60px 16px' }}>
+      {/* Featured Pieces */}
+      <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px' : '60px 16px' }}>
         <div style={{ textAlign: 'center', marginBottom: 40 }}>
           <div style={{ fontSize: 10, letterSpacing: 6, color: C.gold, marginBottom: 10, textTransform: 'uppercase' }}>Handpicked</div>
-          <h2 style={{ margin: 0, fontSize: 28, fontWeight: 800, color: C.text, letterSpacing: 2, textTransform: 'uppercase' }}>Featured Pieces</h2>
+          <h2 style={{ margin: 0, fontSize: isMobile ? 22 : 28, fontWeight: 800, color: C.text, letterSpacing: 2, textTransform: 'uppercase' }}>Featured Pieces</h2>
           <div style={{ width: 40, height: 1, background: C.gold, margin: '16px auto 0' }} />
         </div>
         {loading ? <div style={{ textAlign: 'center', color: C.muted, padding: 40 }}>Loading...</div> : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(auto-fill, minmax(240px, 1fr))', gap: isMobile ? 12 : 20 }}>
             {featured.slice(0, 4).map(p => <ProductCard key={p.id} product={p} onClick={() => handleProduct(p)} />)}
           </div>
         )}
@@ -278,13 +331,13 @@ function HomePage({ setPage, setSelectedProduct }) {
       {/* New Arrivals */}
       {newArrivals.length > 0 && (
         <div style={{ background: C.surface, borderTop: `1px solid ${C.border}`, borderBottom: `1px solid ${C.border}` }}>
-          <div style={{ maxWidth: 1200, margin: '0 auto', padding: '60px 16px' }}>
+          <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '40px 16px' : '60px 16px' }}>
             <div style={{ textAlign: 'center', marginBottom: 40 }}>
               <div style={{ fontSize: 10, letterSpacing: 6, color: C.gold, marginBottom: 10, textTransform: 'uppercase' }}>Just Dropped</div>
-              <h2 style={{ margin: 0, fontSize: 28, fontWeight: 800, color: C.text, letterSpacing: 2, textTransform: 'uppercase' }}>New Arrivals</h2>
+              <h2 style={{ margin: 0, fontSize: isMobile ? 22 : 28, fontWeight: 800, color: C.text, letterSpacing: 2, textTransform: 'uppercase' }}>New Arrivals</h2>
               <div style={{ width: 40, height: 1, background: C.gold, margin: '16px auto 0' }} />
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 20 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(auto-fill, minmax(240px, 1fr))', gap: isMobile ? 12 : 20 }}>
               {newArrivals.slice(0, 4).map(p => <ProductCard key={p.id} product={p} onClick={() => handleProduct(p)} />)}
             </div>
           </div>
@@ -293,7 +346,7 @@ function HomePage({ setPage, setSelectedProduct }) {
 
       {/* Brand Strip */}
       <div style={{ background: C.gold, padding: '20px 16px', textAlign: 'center' }}>
-        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 4, color: '#000', textTransform: 'uppercase' }}>
+        <div style={{ fontSize: isMobile ? 10 : 12, fontWeight: 700, letterSpacing: isMobile ? 1.5 : 4, color: '#000', textTransform: 'uppercase', lineHeight: 1.5 }}>
           Free Delivery on Orders Above ₦50,000 &nbsp;·&nbsp; Premium Quality Guaranteed &nbsp;·&nbsp; Easy Returns
         </div>
       </div>
@@ -309,6 +362,7 @@ function ShopPage({ setPage, setSelectedProduct }) {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('');
   const [loading, setLoading] = useState(true);
+  const isMobile = useMobile();
 
   useEffect(() => {
     categoriesApi.list().then(data => setCatList(Array.isArray(data) ? data : (data?.results || [])));
@@ -328,17 +382,17 @@ function ShopPage({ setPage, setSelectedProduct }) {
   const handleProduct = (product) => { setSelectedProduct(product); setPage('product'); };
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 16px' }}>
+    <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '24px 16px' : '40px 16px' }}>
       <div style={{ marginBottom: 32 }}>
         <div style={{ fontSize: 10, letterSpacing: 6, color: C.gold, marginBottom: 8, textTransform: 'uppercase' }}>TobyCasuals</div>
-        <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800, color: C.text, letterSpacing: 2, textTransform: 'uppercase' }}>The Collection</h1>
+        <h1 style={{ margin: 0, fontSize: isMobile ? 24 : 28, fontWeight: 800, color: C.text, letterSpacing: 2, textTransform: 'uppercase' }}>The Collection</h1>
         <div style={{ width: 40, height: 1, background: C.gold, marginTop: 14 }} />
       </div>
 
-      {/* Filters */}
-      <div style={{ display: 'flex', gap: 12, marginBottom: 32, flexWrap: 'wrap', alignItems: 'center' }}>
-        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products..." style={{ padding: '10px 16px', background: C.surface, border: `1px solid ${C.border}`, color: C.text, fontSize: 13, outline: 'none', flex: 1, minWidth: 200, fontFamily: 'inherit' }} />
-        <select value={sort} onChange={e => setSort(e.target.value)} style={{ padding: '10px 16px', background: C.surface, border: `1px solid ${C.border}`, color: C.text, fontSize: 13, outline: 'none', fontFamily: 'inherit' }}>
+      {/* Responsive Filters Stack */}
+      <div style={{ display: 'flex', gap: 12, marginBottom: 32, flexDirection: isMobile ? 'column' : 'row', alignItems: 'stretch' }}>
+        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products..." style={{ padding: '12px 16px', background: C.surface, border: `1px solid ${C.border}`, color: C.text, fontSize: 13, outline: 'none', flex: 2, fontFamily: 'inherit', boxSizing: 'border-box' }} />
+        <select value={sort} onChange={e => setSort(e.target.value)} style={{ padding: '12px 16px', background: C.surface, border: `1px solid ${C.border}`, color: C.text, fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', height: 45 }}>
           <option value="">Sort by</option>
           <option value="price">Price: Low to High</option>
           <option value="-price">Price: High to Low</option>
@@ -346,8 +400,8 @@ function ShopPage({ setPage, setSelectedProduct }) {
         </select>
       </div>
 
-      {/* Category tabs */}
-      <div style={{ display: 'flex', gap: 8, marginBottom: 32, overflowX: 'auto', paddingBottom: 4 }}>
+      {/* Category Tabs Swipe Container */}
+      <div style={{ display: 'flex', gap: 8, marginBottom: 32, overflowX: 'auto', WebkitOverflowScrolling: 'touch', paddingBottom: 8 }}>
         <button onClick={() => setActiveCat('')} style={{ padding: '8px 18px', background: activecat === '' ? C.gold : 'transparent', color: activecat === '' ? '#000' : C.muted, border: `1px solid ${activecat === '' ? C.gold : C.border}`, cursor: 'pointer', fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', whiteSpace: 'nowrap', transition: 'all 0.2s' }}>
           All
         </button>
@@ -361,7 +415,7 @@ function ShopPage({ setPage, setSelectedProduct }) {
       {loading ? <div style={{ textAlign: 'center', color: C.muted, padding: 60 }}>Loading collection...</div> : (
         <>
           <div style={{ fontSize: 12, color: C.muted, marginBottom: 20, letterSpacing: 1 }}>{productList.length} PIECES</div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(auto-fill, minmax(220px, 1fr))', gap: isMobile ? 12 : 20 }}>
             {productList.map(p => <ProductCard key={p.id} product={p} onClick={() => handleProduct(p)} />)}
           </div>
           {productList.length === 0 && <div style={{ textAlign: 'center', color: C.muted, padding: 60, fontSize: 14 }}>No products found</div>}
@@ -377,6 +431,7 @@ function ProductPage({ product, setPage }) {
   const [selectedSize, setSelectedSize] = useState('');
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  const isMobile = useMobile();
 
   if (!product) return null;
 
@@ -390,27 +445,28 @@ function ProductPage({ product, setPage }) {
   };
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 16px' }}>
-      <button onClick={() => setPage('shop')} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer', fontSize: 12, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 32, display: 'flex', alignItems: 'center', gap: 8 }}>
+    <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '24px 16px' : '40px 16px' }}>
+      <button onClick={() => setPage('shop')} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer', fontSize: 12, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 32, display: 'flex', alignItems: 'center', gap: 8, padding: 0 }}>
         ← Back to Shop
       </button>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 48 }}>
-        {/* Image */}
-        <div style={{ position: 'relative' }}>
-          <img src={product.image_url || 'https://via.placeholder.com/600x700/111/333?text=TC'} alt={product.name}
+      {/* Two Column Grid Structural Reflow */}
+      <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 32 : 48 }}>
+        {/* Product Image Frame */}
+        <div style={{ flex: 1, position: 'relative', width: '100%' }}>
+          <img src={product.image_url || 'https://images.unsplash.com/photo-1617137968427-85924c800a22?w=600&q=80'} alt={product.name}
             style={{ width: '100%', aspectRatio: '4/5', objectFit: 'cover', display: 'block' }} />
           {product.is_new && <span style={{ position: 'absolute', top: 16, left: 16, background: C.gold, color: '#000', fontSize: 10, fontWeight: 700, padding: '4px 10px', letterSpacing: 2 }}>NEW ARRIVAL</span>}
           {product.discount_percent > 0 && <span style={{ position: 'absolute', top: 16, right: 16, background: C.danger, color: '#fff', fontSize: 10, fontWeight: 700, padding: '4px 10px', letterSpacing: 1 }}>-{product.discount_percent}% OFF</span>}
         </div>
 
-        {/* Details */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        {/* Product Meta Content */}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div>
             <div style={{ fontSize: 11, color: C.gold, letterSpacing: 3, textTransform: 'uppercase', marginBottom: 8 }}>{product.category_name}</div>
-            <h1 style={{ margin: '0 0 16px', fontSize: 28, fontWeight: 800, color: C.text, lineHeight: 1.2 }}>{product.name}</h1>
+            <h1 style={{ margin: '0 0 16px', fontSize: isMobile ? 24 : 28, fontWeight: 800, color: C.text, lineHeight: 1.2 }}>{product.name}</h1>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-              <span style={{ fontSize: 28, fontWeight: 700, color: C.gold }}>{fmt(product.price)}</span>
+              <span style={{ fontSize: isMobile ? 24 : 28, fontWeight: 700, color: C.gold }}>{fmt(product.price)}</span>
               {product.original_price && <span style={{ fontSize: 18, color: C.muted, textDecoration: 'line-through' }}>{fmt(product.original_price)}</span>}
             </div>
           </div>
@@ -421,7 +477,7 @@ function ProductPage({ product, setPage }) {
             <p style={{ color: C.muted, fontSize: 14, lineHeight: 1.8, margin: 0 }}>{product.description}</p>
           </div>
 
-          {/* Size Selector */}
+          {/* Sizes Accent */}
           <div>
             <div style={{ fontSize: 11, letterSpacing: 2, color: C.muted, textTransform: 'uppercase', marginBottom: 12 }}>Select Size</div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -433,7 +489,7 @@ function ProductPage({ product, setPage }) {
             </div>
           </div>
 
-          {/* Quantity */}
+          {/* Incrementors */}
           <div>
             <div style={{ fontSize: 11, letterSpacing: 2, color: C.muted, textTransform: 'uppercase', marginBottom: 12 }}>Quantity</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 0, width: 'fit-content', border: `1px solid ${C.border}` }}>
@@ -447,7 +503,7 @@ function ProductPage({ product, setPage }) {
             {added ? '✓ Added to Cart' : 'Add to Cart'}
           </GoldBtn>
 
-          <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.8 }}>
+          <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.8, marginTop: 8 }}>
             <div>🚚 Free delivery on orders above ₦50,000</div>
             <div>↩️ Easy 14-day returns</div>
             <div>✅ Premium quality guaranteed</div>
@@ -467,6 +523,7 @@ function CartPage({ setPage }) {
   const [placing, setPlacing] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
+  const isMobile = useMobile();
 
   const placeOrder = async () => {
     if (!address.trim()) { setError('Please enter your delivery address'); return; }
@@ -501,34 +558,37 @@ function CartPage({ setPage }) {
   );
 
   return (
-    <div style={{ maxWidth: 1000, margin: '0 auto', padding: '40px 16px' }}>
+    <div style={{ maxWidth: 1000, margin: '0 auto', padding: isMobile ? '24px 16px' : '40px 16px' }}>
       <h1 style={{ margin: '0 0 32px', fontSize: 24, fontWeight: 800, color: C.text, letterSpacing: 3, textTransform: 'uppercase' }}>Your Cart</h1>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 32, alignItems: 'start' }}>
-        {/* Items */}
-        <div>
+      {/* Cart Container Flexible Core Grid System */}
+      <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 32, alignItems: 'start' }}>
+        {/* Left Side: Items Line */}
+        <div style={{ width: '100%', flex: 1 }}>
           {cart.map(item => (
             <div key={`${item.product.id}-${item.size}`} style={{ display: 'flex', gap: 16, padding: '20px 0', borderBottom: `1px solid ${C.border}`, alignItems: 'center' }}>
-              <img src={item.product.image_url} alt={item.product.name} style={{ width: 80, height: 100, objectFit: 'cover', flexShrink: 0 }} />
+              <img src={item.product.image_url} alt={item.product.name} style={{ width: isMobile ? 65 : 80, height: isMobile ? 85 : 100, objectFit: 'cover', flexShrink: 0 }} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: C.text, marginBottom: 4 }}>{item.product.name}</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: C.text, marginBottom: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.product.name}</div>
                 <div style={{ fontSize: 12, color: C.muted, marginBottom: 8 }}>Size: {item.size}</div>
                 <div style={{ fontSize: 14, color: C.gold, fontWeight: 700 }}>{fmt(item.product.price)}</div>
               </div>
+              
+              {/* Actions Interface */}
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', border: `1px solid ${C.border}` }}>
-                  <button onClick={() => updateQty(item.product.id, item.size, item.quantity - 1)} style={{ width: 32, height: 32, background: C.surface2, border: 'none', color: C.text, cursor: 'pointer' }}>−</button>
-                  <span style={{ width: 36, textAlign: 'center', color: C.text, fontSize: 13 }}>{item.quantity}</span>
-                  <button onClick={() => updateQty(item.product.id, item.size, item.quantity + 1)} style={{ width: 32, height: 32, background: C.surface2, border: 'none', color: C.text, cursor: 'pointer' }}>+</button>
+                  <button onClick={() => updateQty(item.product.id, item.size, item.quantity - 1)} style={{ width: 28, height: 28, background: C.surface2, border: 'none', color: C.text, cursor: 'pointer' }}>−</button>
+                  <span style={{ width: 32, textAlign: 'center', color: C.text, fontSize: 13 }}>{item.quantity}</span>
+                  <button onClick={() => updateQty(item.product.id, item.size, item.quantity + 1)} style={{ width: 28, height: 28, background: C.surface2, border: 'none', color: C.text, cursor: 'pointer' }}>+</button>
                 </div>
-                <button onClick={() => removeFromCart(item.product.id, item.size)} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer', fontSize: 11, letterSpacing: 1 }}>Remove</button>
+                <button onClick={() => removeFromCart(item.product.id, item.size)} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer', fontSize: 11, letterSpacing: 1, padding: 0 }}>Remove</button>
               </div>
             </div>
           ))}
         </div>
 
-        {/* Summary */}
-        <div style={{ background: C.surface, border: `1px solid ${C.border}`, padding: 24, minWidth: 280 }}>
+        {/* Right Side Summary Panel */}
+        <div style={{ background: C.surface, border: `1px solid ${C.border}`, padding: 24, width: '100%', maxWidth: isMobile ? '100%' : 340, boxSizing: 'border-box' }}>
           <h3 style={{ margin: '0 0 20px', color: C.text, fontSize: 14, letterSpacing: 2, textTransform: 'uppercase' }}>Order Summary</h3>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: 13, color: C.muted }}>
             <span>Subtotal</span><span>{fmt(total)}</span>
@@ -560,6 +620,7 @@ function CartPage({ setPage }) {
 function OrdersPage() {
   const [orderList, setOrderList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const isMobile = useMobile();
 
   useEffect(() => {
     ordersApi.list().then(data => {
@@ -579,25 +640,25 @@ function OrdersPage() {
           <div>No orders yet</div>
         </div>
       ) : orderList.map(order => (
-        <div key={order.id} style={{ background: C.surface, border: `1px solid ${C.border}`, padding: 20, marginBottom: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10, marginBottom: 16 }}>
+        <div key={order.id} style={{ background: C.surface, border: `1px solid ${C.border}`, padding: isMobile ? 16 : 20, marginBottom: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: isMobile ? 'stretch' : 'flex-start', flexDirection: isMobile ? 'column' : 'row', gap: 12, marginBottom: 16 }}>
             <div>
               <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 4 }}>Order #{order.id}</div>
               <div style={{ fontSize: 12, color: C.muted }}>{new Date(order.created_at).toLocaleDateString('en-NG', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, padding: '4px 12px', background: `${STATUS_COLORS[order.status]}22`, color: STATUS_COLORS[order.status], letterSpacing: 1, textTransform: 'uppercase' }}>{order.status}</span>
+            <div style={{ display: 'flex', alignItems: isMobile ? 'left' : 'center', justifyContent: 'space-between', gap: 12, borderTop: isMobile ? `1px solid ${C.border}` : 'none', paddingTop: isMobile ? 12 : 0 }}>
+              <span style={{ fontSize: 11, fontWeight: 700, padding: '4px 12px', background: `${STATUS_COLORS[order.status]}22`, color: STATUS_COLORS[order.status], letterSpacing: 1, textTransform: 'uppercase', height: 'fit-content' }}>{order.status}</span>
               <span style={{ fontSize: 16, fontWeight: 700, color: C.gold }}>{fmt(order.total_amount)}</span>
             </div>
           </div>
           {order.items?.map(item => (
             <div key={item.id} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 0', borderTop: `1px solid ${C.border}` }}>
               <img src={item.product_image} alt={item.product_name} style={{ width: 50, height: 60, objectFit: 'cover' }} />
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, color: C.text, fontWeight: 600 }}>{item.product_name}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 13, color: C.text, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.product_name}</div>
                 <div style={{ fontSize: 12, color: C.muted }}>Size: {item.size} · Qty: {item.quantity}</div>
               </div>
-              <div style={{ fontSize: 13, color: C.gold, fontWeight: 600 }}>{fmt(item.subtotal)}</div>
+              <div style={{ fontSize: 13, color: C.gold, fontWeight: 600, flexShrink: 0 }}>{fmt(item.subtotal)}</div>
             </div>
           ))}
         </div>
@@ -617,6 +678,7 @@ function AdminPage() {
   const [showNewProduct, setShowNewProduct] = useState(false);
   const [newProduct, setNewProduct] = useState({ name: '', description: '', price: '', original_price: '', category: '', image_url: '', sizes: 'S,M,L,XL', stock: 10, is_featured: false, is_new: false });
   const [error, setError] = useState('');
+  const isMobile = useMobile();
 
   useEffect(() => {
     Promise.all([statsApi.get(), productsApi.list(), ordersApi.list(), categoriesApi.list()])
@@ -653,7 +715,7 @@ function AdminPage() {
   };
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 16px' }}>
+    <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '24px 16px' : '40px 16px' }}>
       <div style={{ marginBottom: 32 }}>
         <div style={{ fontSize: 10, letterSpacing: 6, color: C.gold, marginBottom: 8, textTransform: 'uppercase' }}>Dashboard</div>
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: C.text, letterSpacing: 2, textTransform: 'uppercase' }}>Admin Panel</h1>
@@ -662,16 +724,16 @@ function AdminPage() {
 
       {error && <div style={{ background: '#fef2f2', color: C.danger, padding: '10px 16px', marginBottom: 20, fontSize: 13 }}>{error}<button onClick={() => setError('')} style={{ background: 'none', border: 'none', color: C.danger, marginLeft: 8, cursor: 'pointer', fontWeight: 700 }}>✕</button></div>}
 
-      {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 14, marginBottom: 32 }}>
+      {/* Stats Adaptive Metrics Grid */}
+      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12, marginBottom: 32 }}>
         {[
           { label: 'Products', value: statData.total_products || 0 },
           { label: 'Orders', value: statData.total_orders || 0 },
           { label: 'Customers', value: statData.total_customers || 0 },
           { label: 'Pending Orders', value: statData.pending_orders || 0 },
-          { label: 'Revenue', value: `₦${Number(statData.total_revenue || 0).toLocaleString()}` },
-        ].map(s => (
-          <div key={s.label} style={{ background: C.surface, border: `1px solid ${C.border}`, padding: '16px', textAlign: 'center' }}>
+          { label: 'Revenue', value: `₦${Number(statData.total_revenue || 0).toLocaleString()}`, full: isMobile },
+        ].map((s, idx) => (
+          <div key={s.label} style={{ background: C.surface, border: `1px solid ${C.border}`, padding: '16px', textAlign: 'center', gridColumn: s.full ? '1 / -1' : 'auto' }}>
             <div style={{ fontSize: 9, letterSpacing: 2, color: C.muted, textTransform: 'uppercase', marginBottom: 8 }}>{s.label}</div>
             <div style={{ fontSize: 22, fontWeight: 800, color: C.gold }}>{s.value}</div>
           </div>
@@ -679,9 +741,9 @@ function AdminPage() {
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: 0, marginBottom: 28, borderBottom: `1px solid ${C.border}` }}>
+      <div style={{ display: 'flex', gap: 0, marginBottom: 28, borderBottom: `1px solid ${C.border}`, overflowX: 'auto' }}>
         {['overview', 'products', 'orders'].map(t => (
-          <button key={t} onClick={() => setTab(t)} style={{ padding: '12px 24px', border: 'none', background: 'transparent', color: tab === t ? C.gold : C.muted, fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', cursor: 'pointer', borderBottom: `2px solid ${tab === t ? C.gold : 'transparent'}`, marginBottom: -1 }}>
+          <button key={t} onClick={() => setTab(t)} style={{ padding: '12px 20px', border: 'none', background: 'transparent', color: tab === t ? C.gold : C.muted, fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', cursor: 'pointer', borderBottom: `2px solid ${tab === t ? C.gold : 'transparent'}`, marginBottom: -1, whiteSpace: 'nowrap' }}>
             {t}
           </button>
         ))}
@@ -697,10 +759,10 @@ function AdminPage() {
           </div>
 
           {showNewProduct && (
-            <div style={{ background: C.surface, border: `1px solid ${C.border}`, padding: 24, marginBottom: 24 }}>
+            <div style={{ background: C.surface, border: `1px solid ${C.border}`, padding: isMobile ? 16 : 24, marginBottom: 24, boxSizing: 'border-box' }}>
               <h3 style={{ margin: '0 0 20px', color: C.text, fontSize: 14, letterSpacing: 2, textTransform: 'uppercase' }}>New Product</h3>
               <form onSubmit={createProduct}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 0 : 16 }}>
                   <Inp label="Product Name *" required value={newProduct.name} onChange={e => setNewProduct({ ...newProduct, name: e.target.value })} placeholder="e.g. Black Oxford Suit" />
                   <Sel label="Category *" required value={newProduct.category} onChange={e => setNewProduct({ ...newProduct, category: e.target.value })}>
                     <option value="">Select category...</option>
@@ -711,7 +773,7 @@ function AdminPage() {
                   <Inp label="Image URL" value={newProduct.image_url} onChange={e => setNewProduct({ ...newProduct, image_url: e.target.value })} placeholder="https://..." />
                   <Inp label="Sizes (comma separated)" value={newProduct.sizes} onChange={e => setNewProduct({ ...newProduct, sizes: e.target.value })} placeholder="S,M,L,XL" />
                   <Inp label="Stock" type="number" value={newProduct.stock} onChange={e => setNewProduct({ ...newProduct, stock: e.target.value })} />
-                  <div style={{ display: 'flex', gap: 16, alignItems: 'center', paddingTop: 20 }}>
+                  <div style={{ display: 'flex', gap: 16, alignItems: 'center', paddingTop: isMobile ? 8 : 20, marginBottom: isMobile ? 16 : 0 }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', color: C.muted, fontSize: 12, letterSpacing: 1 }}>
                       <input type="checkbox" checked={newProduct.is_featured} onChange={e => setNewProduct({ ...newProduct, is_featured: e.target.checked })} />
                       FEATURED
@@ -722,11 +784,11 @@ function AdminPage() {
                     </label>
                   </div>
                 </div>
-                <div style={{ marginTop: 16, gridColumn: '1/-1' }}>
+                <div style={{ marginTop: 4, width: '100%' }}>
                   <label style={{ fontSize: 11, fontWeight: 700, color: C.muted, display: 'block', marginBottom: 6, letterSpacing: 2, textTransform: 'uppercase' }}>Description *</label>
                   <textarea required value={newProduct.description} onChange={e => setNewProduct({ ...newProduct, description: e.target.value })} rows={3} placeholder="Describe the product..." style={{ width: '100%', padding: '12px 16px', background: C.surface2, border: `1px solid ${C.border}`, color: C.text, fontSize: 14, boxSizing: 'border-box', fontFamily: 'inherit', resize: 'vertical', outline: 'none' }} />
                 </div>
-                <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
+                <div style={{ display: 'flex', gap: 12, marginTop: 20 }}>
                   <GoldBtn>Save Product</GoldBtn>
                   <DarkBtn onClick={() => setShowNewProduct(false)}>Cancel</DarkBtn>
                 </div>
@@ -734,14 +796,16 @@ function AdminPage() {
             </div>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
             {productList.map(p => (
-              <div key={p.id} style={{ background: C.surface, border: `1px solid ${C.border}`, overflow: 'hidden' }}>
-                <img src={p.image_url} alt={p.name} style={{ width: '100%', height: 160, objectFit: 'cover', display: 'block' }} />
-                <div style={{ padding: 12 }}>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: C.text, marginBottom: 4 }}>{p.name}</div>
-                  <div style={{ fontSize: 13, color: C.gold, fontWeight: 700, marginBottom: 10 }}>{fmt(p.price)}</div>
-                  <button onClick={() => deleteProduct(p.id)} style={{ background: 'none', border: `1px solid ${C.danger}`, color: C.danger, padding: '5px 12px', cursor: 'pointer', fontSize: 11, letterSpacing: 1, width: '100%' }}>DELETE</button>
+              <div key={p.id} style={{ background: C.surface, border: `1px solid ${C.border}`, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                <img src={p.image_url || 'https://images.unsplash.com/photo-1617137968427-85924c800a22?w=400&q=80'} alt={p.name} style={{ width: '100%', height: isMobile ? 130 : 160, objectFit: 'cover', display: 'block' }} />
+                <div style={{ padding: 12, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: C.text, marginBottom: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
+                    <div style={{ fontSize: 13, color: C.gold, fontWeight: 700, marginBottom: 10 }}>{fmt(p.price)}</div>
+                  </div>
+                  <button onClick={() => deleteProduct(p.id)} style={{ background: 'none', border: `1px solid ${C.danger}`, color: C.danger, padding: '6px 12px', cursor: 'pointer', fontSize: 11, letterSpacing: 1, width: '100%', fontFamily: 'inherit' }}>DELETE</button>
                 </div>
               </div>
             ))}
@@ -753,16 +817,16 @@ function AdminPage() {
         <div>
           <div style={{ fontSize: 13, color: C.muted, marginBottom: 20 }}>{orderList.length} total orders</div>
           {orderList.map(order => (
-            <div key={order.id} style={{ background: C.surface, border: `1px solid ${C.border}`, padding: 20, marginBottom: 12 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+            <div key={order.id} style={{ background: C.surface, border: `1px solid ${C.border}`, padding: 16, marginBottom: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: isMobile ? 'stretch' : 'center', flexWrap: 'wrap', flexDirection: isMobile ? 'column' : 'row', gap: 14 }}>
                 <div>
                   <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>Order #{order.id} — {order.customer_name}</div>
                   <div style={{ fontSize: 12, color: C.muted, marginTop: 4 }}>{new Date(order.created_at).toLocaleDateString()} · {order.items?.length} items · {fmt(order.total_amount)}</div>
-                  {order.shipping_address && <div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>📍 {order.shipping_address}</div>}
+                  {order.shipping_address && <div style={{ fontSize: 12, color: C.muted, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>📍 {order.shipping_address}</div>}
                 </div>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: isMobile ? 'space-between' : 'flex-end', borderTop: isMobile ? `1px solid ${C.border}` : 'none', paddingTop: isMobile ? 12 : 0 }}>
                   <span style={{ fontSize: 11, fontWeight: 700, padding: '4px 12px', background: `${STATUS_COLORS[order.status]}22`, color: STATUS_COLORS[order.status], letterSpacing: 1, textTransform: 'uppercase' }}>{order.status}</span>
-                  <select value={order.status} onChange={e => updateOrderStatus(order.id, e.target.value)} style={{ padding: '6px 10px', background: C.surface2, border: `1px solid ${C.border}`, color: C.text, fontSize: 11, cursor: 'pointer', fontFamily: 'inherit' }}>
+                  <select value={order.status} onChange={e => updateOrderStatus(order.id, e.target.value)} style={{ padding: '6px 10px', background: C.surface2, border: `1px solid ${C.border}`, color: C.text, fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', height: 30 }}>
                     {['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'].map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
                   </select>
                 </div>
@@ -777,12 +841,12 @@ function AdminPage() {
         <div>
           <h3 style={{ color: C.text, margin: '0 0 16px', fontSize: 14, letterSpacing: 2, textTransform: 'uppercase' }}>Recent Orders</h3>
           {orderList.slice(0, 5).map(order => (
-            <div key={order.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 0', borderBottom: `1px solid ${C.border}`, flexWrap: 'wrap', gap: 8 }}>
+            <div key={order.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: isMobile ? 'start' : 'center', padding: '14px 0', borderBottom: `1px solid ${C.border}`, flexDirection: isMobile ? 'column' : 'row', gap: 8 }}>
               <div>
                 <div style={{ fontSize: 13, color: C.text, fontWeight: 600 }}>Order #{order.id} — {order.customer_name}</div>
-                <div style={{ fontSize: 12, color: C.muted }}>{new Date(order.created_at).toLocaleDateString()}</div>
+                <div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>{new Date(order.created_at).toLocaleDateString()}</div>
               </div>
-              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <div style={{ display: 'flex', gap: 12, alignItems: 'center', width: isMobile ? '100%' : 'auto', justifyContent: isMobile ? 'space-between' : 'flex-end' }}>
                 <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', background: `${STATUS_COLORS[order.status]}22`, color: STATUS_COLORS[order.status], letterSpacing: 1 }}>{order.status}</span>
                 <span style={{ color: C.gold, fontWeight: 700, fontSize: 14 }}>{fmt(order.total_amount)}</span>
               </div>
